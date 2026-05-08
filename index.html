@@ -1,0 +1,814 @@
+<!DOCTYPE html>
+<html lang="ja"><head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>詩乃さん 絵本動画シナリオ</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+JP:wght@300;400;700&amp;family=Shippori+Mincho:wght@400;700&amp;family=Zen+Kaku+Gothic+New:wght@300;400&amp;display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #1a1410;
+    --sepia: #8b6e52;
+    --cream: #f5efe6;
+    --warm-white: #faf7f2;
+    --gold: #c9a96e;
+    --grey: #b0a898;
+    --soft-red: #c45c3e;
+    --edit-blue: #3b82f6;
+    --edit-ring: rgba(59,130,246,0.25);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--warm-white);
+    color: var(--ink);
+    font-family: 'Noto Serif JP', serif;
+    overflow-x: hidden;
+  }
+
+  /* ===== EDIT TOOLBAR ===== */
+  .edit-toolbar {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    background: var(--ink);
+    border-bottom: 1px solid #333;
+    padding: 0.6rem 1.5rem;
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    flex-wrap: wrap;
+  }
+
+  .toolbar-label {
+    font-family: 'Zen Kaku Gothic New', sans-serif;
+    font-size: 0.65rem;
+    letter-spacing: 0.2em;
+    color: var(--gold);
+    flex-shrink: 0;
+  }
+
+  .toolbar-hint {
+    font-family: 'Zen Kaku Gothic New', sans-serif;
+    font-size: 0.65rem;
+    color: var(--grey);
+    letter-spacing: 0.05em;
+    flex: 1;
+  }
+
+  .toolbar-btn {
+    font-family: 'Zen Kaku Gothic New', sans-serif;
+    font-size: 0.7rem;
+    letter-spacing: 0.1em;
+    padding: 0.4rem 1rem;
+    border-radius: 2px;
+    cursor: pointer;
+    border: none;
+    transition: all 0.15s;
+    flex-shrink: 0;
+  }
+
+  .btn-copy {
+    background: var(--sepia);
+    color: var(--cream);
+  }
+  .btn-copy:hover { background: #a07d5e; }
+
+  .btn-download {
+    background: var(--gold);
+    color: var(--ink);
+    font-weight: bold;
+  }
+  .btn-download:hover { background: #b8924a; }
+
+  .btn-view {
+    background: #2d6a4f;
+    color: #d8f3dc;
+  }
+  .btn-view:hover { background: #1b4332; }
+
+  .btn-reset {
+    background: transparent;
+    color: var(--grey);
+    border: 1px solid #444;
+  }
+  .btn-reset:hover { color: var(--soft-red); border-color: var(--soft-red); }
+
+  .save-indicator {
+    font-family: 'Zen Kaku Gothic New', sans-serif;
+    font-size: 0.6rem;
+    color: #4ade80;
+    opacity: 0;
+    transition: opacity 0.3s;
+    letter-spacing: 0.1em;
+  }
+  .save-indicator.show { opacity: 1; }
+
+  /* ===== COVER ===== */
+  .cover {
+    min-height: 60vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    background: var(--ink);
+    overflow: hidden;
+  }
+
+  .cover::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(ellipse at 50% 40%, #2e1f0e 0%, #0e0a06 100%);
+  }
+
+  .cover-content {
+    position: relative;
+    text-align: center;
+    padding: 3rem 2rem;
+  }
+
+  .cover-label {
+    font-family: 'Zen Kaku Gothic New', sans-serif;
+    font-size: 0.7rem;
+    letter-spacing: 0.4em;
+    color: var(--gold);
+    margin-bottom: 2rem;
+  }
+
+  .cover-title {
+    font-family: 'Shippori Mincho', serif;
+    font-size: clamp(1.8rem, 5vw, 3.2rem);
+    color: var(--cream);
+    line-height: 1.5;
+    margin-bottom: 1.2rem;
+  }
+
+  .cover-title span {
+    color: var(--gold);
+    display: block;
+    font-size: 0.6em;
+    margin-bottom: 0.5rem;
+  }
+
+  .cover-subtitle {
+    font-family: 'Zen Kaku Gothic New', sans-serif;
+    font-size: 0.8rem;
+    color: var(--grey);
+    letter-spacing: 0.15em;
+    line-height: 2;
+    white-space: pre-line;
+    outline: none;
+  }
+
+  .cover-main {
+    color: var(--cream) !important;
+    font-size: 1em !important;
+    display: block !important;
+    margin-top: 0.3rem;
+    outline: none;
+  }
+
+  .cover-label[contenteditable],
+  .cover-catch[contenteditable],
+  .cover-main[contenteditable],
+  .cover-subtitle[contenteditable] {
+    transition: outline 0.15s;
+    border-radius: 3px;
+  }
+
+  .cover-label[contenteditable]:hover,
+  .cover-catch[contenteditable]:hover,
+  .cover-main[contenteditable]:hover,
+  .cover-subtitle[contenteditable]:hover {
+    outline: 1px dashed rgba(201,169,110,0.55);
+    cursor: text;
+  }
+
+  .cover-label[contenteditable]:focus,
+  .cover-catch[contenteditable]:focus,
+  .cover-main[contenteditable]:focus,
+  .cover-subtitle[contenteditable]:focus {
+    outline: 2px solid var(--gold);
+    background: rgba(201,169,110,0.07);
+  }
+
+  /* ===== SCENARIO ===== */
+  .scenario-container {
+    max-width: 860px;
+    margin: 0 auto;
+    padding: 3rem 2rem 5rem;
+  }
+
+  .intro-text {
+    text-align: center;
+    padding: 2.5rem 2rem 1.5rem;
+    font-family: 'Zen Kaku Gothic New', sans-serif;
+    font-size: 0.8rem;
+    letter-spacing: 0.25em;
+    color: var(--grey);
+  }
+
+  /* ===== KOMA ===== */
+  .koma {
+    display: grid;
+    grid-template-columns: 60px 1fr;
+    gap: 0 2.5rem;
+    margin-bottom: 3.5rem;
+  }
+
+  .koma-number {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.5rem;
+    padding-top: 0.2rem;
+  }
+
+  .koma-num-text {
+    font-family: 'Zen Kaku Gothic New', sans-serif;
+    font-size: 0.65rem;
+    letter-spacing: 0.1em;
+    color: var(--gold);
+  }
+
+  .koma-num-circle {
+    width: 36px;
+    height: 36px;
+    border: 1.5px solid var(--gold);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Shippori Mincho', serif;
+    font-size: 0.9rem;
+    color: var(--gold);
+    flex-shrink: 0;
+  }
+
+  .koma-num-line {
+    width: 1px;
+    flex: 1;
+    min-height: 40px;
+    background: linear-gradient(to bottom, var(--gold) 0%, transparent 100%);
+    opacity: 0.4;
+  }
+
+  .koma-content {
+    border-left: 2px solid var(--cream);
+    padding-left: 2rem;
+    padding-bottom: 1rem;
+  }
+
+  .koma-final .koma-content { border-left-color: var(--gold); }
+
+  /* ===== EDITABLE TAG ===== */
+  .koma-tag {
+    display: inline-block;
+    font-family: 'Zen Kaku Gothic New', sans-serif;
+    font-size: 0.65rem;
+    letter-spacing: 0.2em;
+    color: var(--warm-white);
+    background: var(--sepia);
+    padding: 0.2rem 0.7rem;
+    margin-bottom: 0.8rem;
+    outline: none;
+    cursor: text;
+    border-radius: 1px;
+    transition: box-shadow 0.15s;
+  }
+
+  /* ===== EDITABLE BLOCKS ===== */
+  .koma-visual {
+    background: var(--cream);
+    border-radius: 2px;
+    padding: 0;
+    margin-bottom: 1rem;
+    position: relative;
+  }
+
+  .koma-final .koma-visual {
+    background: linear-gradient(135deg, #2e1f0e, #1a1410);
+  }
+
+  .block-label {
+    font-family: 'Zen Kaku Gothic New', sans-serif;
+    font-size: 0.6rem;
+    letter-spacing: 0.15em;
+    color: var(--sepia);
+    padding: 0.7rem 1.5rem 0;
+    pointer-events: none;
+    user-select: none;
+  }
+
+  .koma-final .block-label { color: var(--gold); }
+
+  .koma-narration .block-label {
+    color: var(--gold);
+  }
+
+  .editable-content {
+    font-family: 'Zen Kaku Gothic New', sans-serif;
+    font-size: 0.82rem;
+    line-height: 2;
+    color: #5a4a3a;
+    padding: 0.4rem 1.5rem 1rem;
+    outline: none;
+    min-height: 3em;
+    border-radius: 0 0 2px 2px;
+    transition: box-shadow 0.15s, background 0.15s;
+    white-space: pre-wrap;
+    cursor: text;
+  }
+
+  .koma-final .koma-visual .editable-content {
+    color: var(--cream);
+  }
+
+  .editable-content:focus {
+    box-shadow: inset 0 0 0 2px var(--edit-blue);
+    background: rgba(59,130,246,0.04);
+  }
+
+  .koma-tag:focus,
+  .editable-content:focus {
+    box-shadow: inset 0 0 0 2px var(--edit-blue);
+  }
+
+  /* Edit hint tooltip */
+  .editable-content:not(:focus):hover::after,
+  .koma-tag:not(:focus):hover::after {
+    content: '✏ クリックで編集';
+    position: absolute;
+    top: 0.4rem;
+    right: 0.6rem;
+    font-family: 'Zen Kaku Gothic New', sans-serif;
+    font-size: 0.6rem;
+    letter-spacing: 0.05em;
+    background: var(--edit-blue);
+    color: #fff;
+    padding: 0.15rem 0.5rem;
+    border-radius: 2px;
+    pointer-events: none;
+    white-space: nowrap;
+  }
+
+  .koma-visual { position: relative; }
+
+  /* ===== NARRATION ===== */
+  .koma-narration {
+    background: var(--ink);
+    border-radius: 2px;
+    position: relative;
+  }
+
+  .koma-final .koma-narration { background: var(--soft-red); }
+
+  .koma-narration .editable-content {
+    font-family: 'Shippori Mincho', serif;
+    font-size: 0.92rem;
+    line-height: 2.2;
+    color: var(--cream);
+  }
+
+  .koma-narration .editable-content:focus {
+    background: rgba(59,130,246,0.08);
+  }
+
+  /* ===== SE LINE ===== */
+  .koma-se-wrap {
+    background: rgba(255,255,255,0.05);
+    border-top: 1px solid rgba(255,255,255,0.08);
+    padding: 0.5rem 1.5rem 0.8rem;
+    position: relative;
+  }
+
+  .koma-visual .koma-se-wrap {
+    background: rgba(0,0,0,0.04);
+    border-top: 1px solid rgba(0,0,0,0.08);
+  }
+
+  .se-label {
+    font-family: 'Zen Kaku Gothic New', sans-serif;
+    font-size: 0.58rem;
+    color: var(--grey);
+    letter-spacing: 0.15em;
+    margin-bottom: 0.2rem;
+    pointer-events: none;
+    user-select: none;
+  }
+
+  .se-label::before { content: '♪ '; }
+
+  .editable-se {
+    font-family: 'Zen Kaku Gothic New', sans-serif;
+    font-size: 0.7rem;
+    color: var(--grey);
+    letter-spacing: 0.05em;
+    outline: none;
+    border: none;
+    background: transparent;
+    width: 100%;
+    cursor: text;
+    transition: box-shadow 0.15s;
+    padding: 0.1rem 0;
+    white-space: pre-wrap;
+  }
+
+  .editable-se:focus {
+    box-shadow: 0 1px 0 0 var(--edit-blue);
+  }
+
+  /* ===== DIVIDER ===== */
+  .scene-divider {
+    text-align: center;
+    margin: 2.5rem 0;
+    position: relative;
+  }
+
+  .scene-divider::before {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 0; right: 0;
+    height: 1px;
+    background: var(--cream);
+  }
+
+  .scene-divider span {
+    position: relative;
+    background: var(--warm-white);
+    padding: 0 1.5rem;
+    font-family: 'Zen Kaku Gothic New', sans-serif;
+    font-size: 0.65rem;
+    letter-spacing: 0.3em;
+    color: var(--grey);
+  }
+
+  /* ===== FOOTER NOTES ===== */
+  .footer-note {
+    border-top: 1px solid var(--cream);
+    margin-top: 4rem;
+    padding-top: 3rem;
+    text-align: center;
+  }
+
+  .footer-note h3 {
+    font-family: 'Shippori Mincho', serif;
+    font-size: 1rem;
+    color: var(--sepia);
+    margin-bottom: 1.5rem;
+  }
+
+  .note-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 1.2rem;
+    text-align: left;
+    margin-top: 1.5rem;
+  }
+
+  .note-card {
+    background: var(--cream);
+    padding: 1.1rem 1.3rem;
+    border-top: 3px solid var(--gold);
+  }
+
+  .note-card h4 {
+    font-family: 'Zen Kaku Gothic New', sans-serif;
+    font-size: 0.62rem;
+    letter-spacing: 0.2em;
+    color: var(--sepia);
+    margin-bottom: 0.5rem;
+  }
+
+  .note-card p {
+    font-family: 'Zen Kaku Gothic New', sans-serif;
+    font-size: 0.76rem;
+    line-height: 1.8;
+    color: #5a4a3a;
+  }
+
+  @media (max-width: 600px) {
+    .koma { grid-template-columns: 44px 1fr; gap: 0 1.2rem; }
+    .koma-content { padding-left: 1.2rem; }
+    .edit-toolbar { gap: 0.6rem; }
+  }
+
+        body { padding-top: 0 !important; }
+        .editable-content:not(:focus):hover::after,
+        .koma-tag:not(:focus):hover::after { display: none !important; }
+        .editable-content:focus, .koma-tag:focus { box-shadow: none !important; background: unset !important; }
+        .editable-content { cursor: default !important; }
+        .koma-tag { cursor: default !important; }
+      </style>
+</head>
+<body>
+
+<!-- ===== TOOLBAR ===== -->
+
+
+<!-- ===== COVER ===== -->
+<section class="cover">
+  <div class="cover-content">
+    <p class="cover-label" spellcheck="false">絵本動画シナリオ ／ 映画予告風 10コマ構成</p>
+    <h1 class="cover-title">
+      <span class="cover-catch" spellcheck="false">置き去りの自分と</span>
+      <span class="cover-main" spellcheck="false">もう一度出会う旅。</span>
+    </h1>
+    <p class="cover-subtitle" spellcheck="false">主人公 ── 詩乃
+ジャンル ── 自己発見 ／ 感動 ／ 温かさ
+尺感 ── 3分前後（予告編フォーマット）</p>
+  </div>
+</section>
+
+<!-- ===== SCENARIO ===== -->
+<div class="scenario-container">
+  <p class="intro-text">── SCENE BREAKDOWN ──</p>
+
+  <!-- コマ1 -->
+  <div class="koma">
+    <div class="koma-number">
+      <span class="koma-num-text">SCENE</span>
+      <div class="koma-num-circle">1</div>
+      <div class="koma-num-line"></div>
+    </div>
+    <div class="koma-content">
+      <div class="koma-tag" spellcheck="false">オープニング ／ 俯瞰ショット</div>
+      <div class="koma-visual">
+        <div class="block-label">【演出】</div>
+        <div class="editable-content" spellcheck="false">真上からの俯瞰撮影。奥に和紙で作った空・山・太陽。手前にはクレヨンで描いたれんげ畑。<br>その中で、小さなバレリーナがくるくると回りながら踊っている。<br>画面全体が絵本のページのよう。ゆっくりとズームアウト。その後、フェードアウト。</div>
+      </div>
+      <div class="koma-narration">
+        <div class="block-label">【ナレーション】</div>
+        <div class="editable-content" spellcheck="false">自分が一番自由だった、あの瞬間。</div>
+        <div class="koma-se-wrap">
+          <div class="se-label">SE / BGM</div>
+          <div class="editable-se" spellcheck="false">SE：風の音、遠い鳥のさえずり</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- コマ2 -->
+  <div class="koma">
+    <div class="koma-number">
+      <span class="koma-num-text">SCENE</span>
+      <div class="koma-num-circle">2</div>
+      <div class="koma-num-line"></div>
+    </div>
+    <div class="koma-content">
+      <div class="koma-tag" spellcheck="false">横ショット ／ 少女の解放</div>
+      <div class="koma-visual">
+        <div class="block-label">【演出】</div>
+        <div class="editable-content" spellcheck="false">カメラ切り替え。横からの撮影。れんげ畑がアップで下から入ってくる。<br>花冠をつけた少女が、草花ごと勢いよく飛び出してくる。<br>スローモーション気味に花びらが舞い、笑顔が大写しに。</div>
+      </div>
+      <div class="koma-narration">
+        <div class="block-label">【ナレーション】</div>
+        <div class="editable-content" spellcheck="false">自由に笑って、自由に跳んで。<br>その子の名前は、詩乃。</div>
+        <div class="koma-se-wrap">
+          <div class="se-label">SE / BGM</div>
+          <div class="editable-se" spellcheck="false">SE：明るいオルゴール調BGM、うっすら入り始める</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="scene-divider"><span>── 暗転 ──</span></div>
+
+  <!-- コマ3 -->
+  <div class="koma">
+    <div class="koma-number">
+      <span class="koma-num-text">SCENE</span>
+      <div class="koma-num-circle">3</div>
+      <div class="koma-num-line"></div>
+    </div>
+    <div class="koma-content">
+      <div class="koma-tag" spellcheck="false">家路 ／ 影の世界へ</div>
+      <div class="koma-visual">
+        <div class="block-label">【演出】</div>
+        <div class="editable-content" spellcheck="false">友達と別れる詩乃の背中。笑顔が少しずつ消えていく。<br>家の窓は暗く、隣の家から温かい光が漏れている。<br>塾へ向かう道。「好き」と言ったら怒られた夜。手を振り払われる場面。<br>テレビで踊ったら「うるさい」と言われた夜。少女が固まる。</div>
+      </div>
+      <div class="koma-narration">
+        <div class="block-label">【ナレーション】</div>
+        <div class="editable-content" spellcheck="false">笑ったら、ダメなの？<br>楽しいって、表現しちゃダメなの？<br>詩乃は少しずつ、自分を消していった。</div>
+        <div class="koma-se-wrap">
+          <div class="se-label">SE / BGM</div>
+          <div class="editable-se" spellcheck="false">BGM：短調に転換、不安定な和音</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- コマ4 -->
+  <div class="koma">
+    <div class="koma-number">
+      <span class="koma-num-text">SCENE</span>
+      <div class="koma-num-circle">4</div>
+      <div class="koma-num-line"></div>
+    </div>
+    <div class="koma-content">
+      <div class="koma-tag" spellcheck="false">門番の登場 ／ 鎧をまとう</div>
+      <div class="koma-visual">
+        <div class="block-label">【演出】</div>
+        <div class="editable-content" spellcheck="false">画面がグレー一色に染まっていく。<br>そこへ影のような「門番」が現れる。お姫様を守る騎士のように見えるが、その実体は「恐れ」そのもの。<br>門番は詩乃に鎧と仮面をつけさせ、「外へ行け」と送り出す。<br>体が硬く、表情が固く、声が小さくなる詩乃。</div>
+      </div>
+      <div class="koma-narration">
+        <div class="block-label">【ナレーション】</div>
+        <div class="editable-content" spellcheck="false">傷つかないように。<br>いつしか心に、番人が現れた。<br>本当の自分を、<br>ガラスのケースに閉じ込めてしまった。</div>
+        <div class="koma-se-wrap">
+          <div class="se-label">SE / BGM</div>
+          <div class="editable-se" spellcheck="false">SE：重い扉が閉まる音</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="scene-divider"><span>── 時は流れる ──</span></div>
+
+  <!-- コマ5 -->
+  <div class="koma">
+    <div class="koma-number">
+      <span class="koma-num-text">SCENE</span>
+      <div class="koma-num-circle">5</div>
+      <div class="koma-num-line"></div>
+    </div>
+    <div class="koma-content">
+      <div class="koma-tag" spellcheck="false">大人の詩乃 ／ 何かが足りない</div>
+      <div class="koma-visual">
+        <div class="block-label">【演出】</div>
+        <div class="editable-content" spellcheck="false">資格の本、電話、パソコン、スーツ姿で見上げると空を自由に飛ぶ鳥、山の向こうに消える</div>
+      </div>
+      <div class="koma-narration">
+        <div class="block-label">【ナレーション】</div>
+        <div class="editable-content" spellcheck="false">努力してスキルを身に着け<div>キャリア　結婚　出産</div><div>欲しいものは全部手に入れたはずなのに</div><div><div>何か物足りない<br>置き忘れた大切な、何かを。<br></div></div></div>
+        <div class="koma-se-wrap">
+          <div class="se-label">SE / BGM</div>
+          <div class="editable-se" spellcheck="false">BGM：ピアノの単音、静かに</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- コマ6 -->
+  <div class="koma">
+    <div class="koma-number">
+      <span class="koma-num-text">SCENE</span>
+      <div class="koma-num-circle">6</div>
+      <div class="koma-num-line"></div>
+    </div>
+    <div class="koma-content">
+      <div class="koma-tag" spellcheck="false">運命の出会い ／ 画面の中の花園</div>
+      <div class="koma-visual">
+        <div class="block-label">【演出】</div>
+        <div class="editable-content" spellcheck="false"><div>手渡された　おいてあった奴でもおっけ　パンフレット</div><div>それを獲る手とパンフレットのアップ</div>──南アフリカの砂漠に、雨の後だけ咲き乱れる無数の野花。<br>クレヨン描きの画面の中で、花の色が波のように広がっていく。<br>詩乃の目が、静かに見開かれる。手が止まる。息が止まる。</div>
+      </div>
+      <div class="koma-narration">
+        <div class="block-label">【ナレーション】</div>
+        <div class="editable-content" spellcheck="false">砂漠に花が咲くなんて。<br>こんなに過酷な場所で、<br>誰も見ていなくても、<br>花は、ただ咲いていた。<br>なぜだろう──ここに行きたい。行かなければ。</div>
+        <div class="koma-se-wrap">
+          <div class="se-label">SE / BGM</div>
+          <div class="editable-se" spellcheck="false">BGM：静寂の中に、遠い風の音だけ</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="scene-divider"><span>── 旅へ ──</span></div>
+
+  <!-- コマ7 -->
+  <div class="koma">
+    <div class="koma-number">
+      <span class="koma-num-text">SCENE</span>
+      <div class="koma-num-circle">7</div>
+      <div class="koma-num-line"></div>
+    </div>
+    <div class="koma-content">
+      <div class="koma-tag" spellcheck="false">女ひとり旅 ／ トラブルの連続</div>
+      <div class="koma-visual">
+        <div class="block-label">【演出】</div>
+        <div class="editable-content" spellcheck="false">仕事で忙しい夫<div>5歳の娘　親戚もおじいちゃんもおばあちゃんも送り出さ日てくれた</div><div>荷物を持たせてくれてって感じ</div><div>高額な費用</div><div>どう考えても無理！でも生きたい！</div><div>決心して震えながら伝える</div><div>いいよと快く送り出してくれる家族</div></div>
+      </div>
+      <div class="koma-narration">
+        <div class="block-label">【ナレーション】</div>
+        <div class="editable-content" spellcheck="false">本当に欲しいものを欲しいというのが怖かった。<div>そんな事言うのはわがままだと思ってた。</div><div>でも、腹を決め</div><div>勇気を出して伝えたら</div><div>世界が動き出しました。</div></div>
+        <div class="koma-se-wrap">
+          <div class="se-label">SE / BGM</div>
+          <div class="editable-se" spellcheck="false">BGM：パーカッション主体、緊張感のあるリズム</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="scene-divider"><span>── クライマックスへ ──</span></div>
+
+  <!-- コマ8 -->
+  <div class="koma">
+    <div class="koma-number">
+      <span class="koma-num-text">SCENE</span>
+      <div class="koma-num-circle">8</div>
+      <div class="koma-num-line"></div>
+    </div>
+    <div class="koma-content">
+      <div class="koma-tag" spellcheck="false">花園へ到着 ／ 喜びの爆発・そして再会</div>
+      <div class="koma-visual">
+        <div class="block-label">【演出】</div>
+        <div class="editable-content" spellcheck="false">バスを降りた瞬間　詩乃の目の前に──広がる、無限の花園。<br>画面いっぱいに和紙クレヨンの花々が溢れ出す。オレンジ、黄色、白、紫。<br>詩乃が両手を広げる。くるくると回る。笑い声が出る。涙も出る。<br>踊るように花の中を走る。コマ2のれんげ畑が重なって見える演出。<br><br>──そのとき。<br>花の中に、見覚えのあるガラスのケースが置いてある。<br>詩乃が近づく。中に、幼い自分が眠っている。<br>ガラスに触れた瞬間、少女がゆっくりと目を開ける。</div>
+      </div>
+      <div class="koma-narration">
+        <div class="block-label">【ナレーション】</div>
+        <div class="editable-content" spellcheck="false"><br>ずっと、ここで待っていた。<br>「ようやく見つけた。忘れていたのは、これだったんだ。」<br><div>魂の故郷に帰ってきた</div><div>懐かしい感覚だった。</div></div>
+        <div class="koma-se-wrap">
+          <div class="se-label">SE / BGM</div>
+          <div class="editable-se" spellcheck="false">BGM：フルオーケストラ、一気に解放。その後、静寂。</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- コマ9 -->
+  <div class="koma">
+    <div class="koma-number">
+      <span class="koma-num-text">SCENE</span>
+      <div class="koma-num-circle">9</div>
+      <div class="koma-num-line"></div>
+    </div>
+    <div class="koma-content">
+      <div class="koma-tag" spellcheck="false">統合・快進撃 ／ パワフルな今の詩乃</div>
+      <div class="koma-visual">
+        <div class="block-label">【演出】</div>
+        <div class="editable-content" spellcheck="false">大人の詩乃と幼い詩乃のシルエットが、ゆっくりと重なり一つになる。<br>場面が切り替わる──現在の詩乃。<br>生徒さんと笑いながら学ぶ場面。ホームパーティーで乾杯。家族と食卓を囲む温かい光。<br>すべての場面で、詩乃の目に光がある。鎧も仮面もない。</div>
+      </div>
+      <div class="koma-narration">
+        <div class="block-label">【ナレーション】</div>
+        <div class="editable-content" spellcheck="false">人生を開く鍵は【本来自分に変えること】<div>あの旅をきっかけに私は子どものころの「遊び心」で夢中に楽しみ</div><div>日々を過ごしています。</div><div><br></div><div>あなたの中にも忘れている存在がいるかもしれません。</div><div><br></div><div>もし、今あなたが「何かしようとするとブレーキがかかる。」</div><div>「頑張っているのに報われない。」</div><div>と感じているなら</div><div>一度、お話ししましょう。</div></div>
+        <div class="koma-se-wrap">
+          <div class="se-label">SE / BGM</div>
+          <div class="editable-se" spellcheck="false">BGM：軽やかで力強いテーマ曲、テンポアップ</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- コマ10 -->
+  <div class="koma koma-final">
+    <div class="koma-number">
+      <span class="koma-num-text">SCENE</span>
+      <div class="koma-num-circle">10</div>
+      <div class="koma-num-line"></div>
+    </div>
+    <div class="koma-content">
+      <div class="koma-tag" spellcheck="false">エンディング ／ CTA</div>
+      <div class="koma-visual">
+        <div class="block-label">【演出】</div>
+        <div class="editable-content" spellcheck="false"><br><div><br></div><div><br></div><div><br></div></div>
+      </div>
+      <div class="koma-narration">
+        <div class="block-label">【ナレーション】</div>
+        <div class="editable-content" spellcheck="false"><div>その子が外に出たとき、あなたのブランドは本物になる。さあ、迎えに行こう。</div><div><br></div>潜在意識を言語化<div>魂が満ちる生き方</div><div>在り方を見つける</div><div>Mindful Branding</div></div>
+        <div class="koma-se-wrap">
+          <div class="se-label">SE / BGM</div>
+          <div class="editable-se" spellcheck="false">BGM：テーマ曲、静かに終わる。最後の一音だけ残る。</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 制作メモ -->
+  <div class="footer-note">
+    <h3>── 制作メモ ／ 演出注記 ──</h3>
+    <div class="note-grid">
+      <div class="note-card">
+        <h4>全体トーン</h4>
+        <p>映画予告の「引き」の強さを持ちながら、絵本のアナログ感を全編に。クレヨンの線、和紙の質感、手書き文字が随所に見えること。CGっぽさゼロ。</p>
+      </div>
+      <div class="note-card">
+        <h4>コマ8の演出ポイント</h4>
+        <p>花園の「喜びの爆発」→「ガラスケース発見」→「再会」を1コマに凝縮。映画予告風に短いカット割りで畳み掛ける。感情の振れ幅が最大のコマ。</p>
+      </div>
+      <div class="note-card">
+        <h4>コマ2との対応</h4>
+        <p>コマ2のれんげ畑で踊る少女と、コマ8の花園で回る詩乃を視覚的に重ねる。「あの子が戻ってきた」と観客が気づく瞬間を作る。</p>
+      </div>
+      <div class="note-card">
+        <h4>ナレーション音声</h4>
+        <p>落ち着いた女性の声。コマ8の「やっと来てくれた」だけは詩乃さん本人の声で。感情は「抑えた中にある熱」で一貫。</p>
+      </div>
+      <div class="note-card">
+        <h4>NLP・キャリコンの扱い</h4>
+        <p>コマ10のCTAで初めて明示。それまでは「旅と再会の物語」だけで完結させる。ツール名は最後の10秒だけ。</p>
+      </div>
+      <div class="note-card">
+        <h4>キャッチコピー</h4>
+        <p>「やっと来てくれた。」（メイン）<br>「おいてきた自分を、迎えに行こう。」（サブ）<br>「砂漠が、花になる。」（コマ6テーマ）</p>
+      </div>
+    </div>
+  </div>
+
+</div><!-- /scenario-container -->
+
+
+
+
+</body></html>
